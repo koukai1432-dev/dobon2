@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101820">
+  <meta name="description" content="スマホで遊べる、スピード重視のドボンカードゲーム。">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+  <title>ドボン</title>
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand"><span class="brand-icon">D</span><div><strong>ドボン</strong><small>QUICK CARD BATTLE</small></div></div>
+    <button id="settingsButton" class="quiet-button hidden" type="button">設定</button>
+  </header>
+
+  <main>
+    <section id="setupScreen" class="setup-screen">
+      <div class="intro">
+        <p class="eyebrow">REAL-TIME CARD GAME</p>
+        <h1>一瞬の判断で、<em>ドボン。</em></h1>
+        <p class="intro-copy">カードを出す速さも、割り込むタイミングも勝負のうち。</p>
+      </div>
+
+      <section class="setup-card" aria-labelledby="setupTitle">
+        <div class="section-heading"><div><p class="eyebrow">GAME SETUP</p><h2 id="setupTitle">対戦の設定</h2></div><span class="saved-label">端末に保存</span></div>
+        <div class="setup-grid">
+          <label class="field"><span>対戦人数（あなたを含む）</span><select id="playersCount"><option value="2">2人</option><option value="3">3人</option><option value="4">4人</option><option value="5">5人</option></select></label>
+          <label class="field"><span>最初の手札</span><select id="handSize"><option>3</option><option>4</option><option selected>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select></label>
+        </div>
+        <div class="range-field"><div class="range-heading"><label for="multiTapSpeed">同じ数字を重ね出しする間隔</label><output id="multiTapValue">450 ms</output></div><input id="multiTapSpeed" type="range" min="150" max="800" step="50" value="450"><p>小さいほど、連続タップを短い時間で確定します。</p></div>
+        <div class="range-field"><div class="range-heading"><label for="reactionSpeed">割り込み・ドボンの受付時間</label><output id="reactionValue">1.0 秒</output></div><input id="reactionSpeed" type="range" min="300" max="3000" step="100" value="1000"><p>カードが出た直後、次の展開に進むまでの時間です。</p></div>
+        <div class="range-field"><div class="range-heading"><label for="aiSpeed">CPUがカードを出す速さ</label><output id="aiValue">0.8 秒</output></div><input id="aiSpeed" type="range" min="100" max="2500" step="100" value="800"><p>小さいほどCPUの手番や割り込みで、早くカードを出します。</p></div>
+        <div class="optional-rules">
+          <label class="toggle"><input id="includeJokers" type="checkbox" checked><span class="switch"></span><span><b>Jokerを入れる</b><small>ドロー4のワイルドカードを2枚使用</small></span></label>
+          <label class="toggle"><input id="threeEnabled" type="checkbox" checked><span class="switch"></span><span><b>3をドロー3にする</b><small>3は累積で3枚ずつドロー</small></span></label>
+        </div>
+        <button id="startButton" class="start-button" type="button">ゲーム開始 <span>→</span></button>
+        <p class="setup-note">設定はこの端末に保存されます。アプリをホーム画面に追加すると、次回からすぐ起動できます。</p>
+      </section>
+      <p class="offline-note"><span class="offline-dot"></span>インストール後はオフラインでもプレイ可能</p>
+    </section>
+
+    <section id="gameScreen" class="game-screen hidden">
+      <div class="game-heading">
+        <div><p class="eyebrow" id="roundLabel">MATCH 1</p><h1 id="gameStatus">ゲーム開始！</h1></div>
+        <div class="deck-counter"><span id="drawCount">0</span><small>山札</small></div>
+      </div>
+
+      <div id="opponents" class="opponents" aria-label="対戦相手"></div>
+
+      <section class="table-panel" aria-label="場">
+        <div class="table-meta"><span id="turnLabel">あなたの手番</span><span id="directionLabel">時計回り ↻</span></div>
+        <div class="table-center">
+          <div class="draw-stack"><div class="card-back"><span>D</span></div><small>DRAW</small></div>
+          <div id="topCard" class="top-card"><span>?</span></div>
+          <div class="current-suit"><small>場のマーク</small><b id="currentSuit">—</b></div>
+        </div>
+        <p id="tableHint" class="table-hint">最初のカードを決めています。</p>
+        <div id="reactionMeter" class="reaction-meter hidden" aria-hidden="true"><span id="reactionFill"></span></div>
+        <div id="suitPicker" class="suit-picker hidden"><b>次のマークを選択</b><div><button type="button" data-suit="♠">♠</button><button type="button" data-suit="♥">♥</button><button type="button" data-suit="♦">♦</button><button type="button" data-suit="♣">♣</button></div></div>
+      </section>
+
+      <div id="actionBar" class="action-bar"></div>
+
+      <section class="hand-panel">
+        <div class="hand-heading"><div><p class="eyebrow">YOUR HAND</p><h2>手札 <span id="handCount">0枚</span></h2></div><span id="handInstruction">出せるカードをタップ</span></div>
+        <div id="hand" class="hand-grid" aria-label="自分の手札"></div>
+      </section>
+
+      <details class="log-panel"><summary>ゲームログ <span id="logCount">0</span></summary><div id="gameLog" class="game-log"></div></details>
+    </section>
+
+    <section id="resultScreen" class="result-screen hidden">
+      <div class="result-card"><p class="eyebrow">MATCH RESULT</p><div id="resultIcon" class="result-icon">D</div><h1 id="resultTitle">ドボン！</h1><p id="resultText"></p><div id="scoreText" class="score-text"></div><button id="rematchButton" class="start-button" type="button">もう一度遊ぶ <span>↻</span></button><button id="backButton" class="text-button" type="button">設定に戻る</button></div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <footer>ドボン <span>ローカル動作・オフライン対応</span></footer>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
